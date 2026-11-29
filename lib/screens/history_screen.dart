@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/assessment_questions.dart';
 import '../data/learning_store.dart';
 import '../theme/app_colors.dart';
 import 'diagnostic_result_screen.dart';
@@ -26,9 +27,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final values = await Future.wait<Object>([
       LearningStore.getDiagnosticHistory(),
       LearningStore.getPracticeHistory(),
+      LearningStore.getPostTestHistory(),
+      LearningStore.getApplicationChallengeHistory(),
     ]);
     final diagnostics = values[0] as List<Map<String, dynamic>>;
     final practices = values[1] as List<Map<String, dynamic>>;
+    final postTests = values[2] as List<Map<String, dynamic>>;
+    final challenges = values[3] as List<Map<String, dynamic>>;
 
     final entries = <_HistoryEntry>[
       for (final result in diagnostics)
@@ -50,6 +55,24 @@ class _HistoryScreenState extends State<HistoryScreen> {
           completedAt: DateTime.parse(result['completedAt'] as String),
           data: result,
         ),
+      for (final result in postTests)
+        _HistoryEntry(
+          type: _HistoryType.postTest,
+          title: 'Post-test',
+          subtitle: 'Nilai keseluruhan ${result['overallScore']}/100',
+          score: result['overallScore'] as int,
+          completedAt: DateTime.parse(result['completedAt'] as String),
+          data: result,
+        ),
+      for (final result in challenges)
+        _HistoryEntry(
+          type: _HistoryType.applicationChallenge,
+          title: 'Tantangan Penerapan',
+          subtitle: 'Nilai skenario ${result['overallScore']}/100',
+          score: result['overallScore'] as int,
+          completedAt: DateTime.parse(result['completedAt'] as String),
+          data: result,
+        ),
     ]..sort((a, b) => b.completedAt.compareTo(a.completedAt));
 
     return entries;
@@ -68,21 +91,29 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   void _openEntry(_HistoryEntry entry) {
-    final Widget destination;
-    if (entry.type == _HistoryType.diagnostic) {
-      destination = DiagnosticResultScreen(
-        topicScores: Map<String, int>.from(
-          entry.data['topicScores'] as Map,
-        ),
+    final Widget destination = switch (entry.type) {
+      _HistoryType.diagnostic => DiagnosticResultScreen(
+        topicScores: Map<String, int>.from(entry.data['topicScores'] as Map),
         overallScore: entry.score,
-      );
-    } else {
-      destination = MaterialDetailScreen(
+      ),
+      _HistoryType.postTest => DiagnosticResultScreen(
+        topicScores: Map<String, int>.from(entry.data['topicScores'] as Map),
+        overallScore: entry.score,
+        assessmentMode: AssessmentMode.postTest,
+        preTestScore: entry.data['preTestScore'] as int?,
+      ),
+      _HistoryType.applicationChallenge => DiagnosticResultScreen(
+        topicScores: Map<String, int>.from(entry.data['topicScores'] as Map),
+        overallScore: entry.score,
+        assessmentMode: AssessmentMode.applicationChallenge,
+      ),
+      _HistoryType.practice => MaterialDetailScreen(
         material: MaterialScreen.materialForNumber(
           entry.data['materialNumber'] as String,
         ),
-      );
-    }
+        materials: MaterialScreen.allMaterials,
+      ),
+    };
 
     Navigator.push(
       context,
@@ -94,12 +125,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Riwayat Belajar'),
+        title: Text('Riwayat Belajar'),
         actions: [
           IconButton(
             onPressed: _reload,
             tooltip: 'Muat ulang riwayat',
-            icon: const Icon(Icons.refresh_rounded),
+            icon: Icon(Icons.refresh_rounded),
           ),
         ],
       ),
@@ -122,16 +153,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
           }
           final entries = snapshot.data!;
           if (entries.isEmpty) {
-            return const Center(
+            return Center(
               child: Padding(
                 padding: EdgeInsets.all(28),
                 child: Text(
                   'Belum ada aktivitas belajar. Hasil tes dan latihan akan tersimpan di sini.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    height: 1.5,
-                  ),
+                  style: TextStyle(color: AppColors.textSecondary, height: 1.5),
                 ),
               ),
             );
@@ -153,12 +181,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 child: ListTile(
                   leading: CircleAvatar(
                     backgroundColor: color.withValues(alpha: 0.12),
-                    child: Icon(
-                      entry.type == _HistoryType.diagnostic
-                          ? Icons.fact_check_outlined
-                          : Icons.quiz_outlined,
-                      color: color,
-                    ),
+                    child: Icon(switch (entry.type) {
+                      _HistoryType.diagnostic => Icons.fact_check_outlined,
+                      _HistoryType.postTest => Icons.assessment_outlined,
+                      _HistoryType.applicationChallenge => Icons.code_rounded,
+                      _HistoryType.practice => Icons.quiz_outlined,
+                    }, color: color),
                   ),
                   title: Text(entry.title),
                   subtitle: Text(
@@ -184,7 +212,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 }
 
-enum _HistoryType { diagnostic, practice }
+enum _HistoryType { diagnostic, postTest, applicationChallenge, practice }
 
 class _HistoryEntry {
   final _HistoryType type;

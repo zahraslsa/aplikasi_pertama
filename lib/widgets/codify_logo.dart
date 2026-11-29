@@ -27,7 +27,7 @@ class CodifyLogo extends StatelessWidget {
           ),
         ),
         if (showTitle) ...[
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           Text(
             'CODIFY',
             style: TextStyle(
@@ -38,7 +38,7 @@ class CodifyLogo extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Learn to Code, One Step at a Time',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary),

@@ -86,11 +86,7 @@ class _CodifyProgressMapState extends State<CodifyProgressMap> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.swipe_rounded,
-                  size: 14,
-                  color: AppColors.primary,
-                ),
+                Icon(Icons.swipe_rounded, size: 14, color: AppColors.primary),
                 const SizedBox(width: 4),
                 Text(
                   'GESER JALURNYA',
@@ -201,9 +197,7 @@ class _CodifyProgressMapState extends State<CodifyProgressMap> {
                                       button: true,
                                       label: 'Buka materi terakhir dipelajari, atau mulai dari materi pertama.',
                                       child: InkWell(
-                                        key: const ValueKey(
-                                          'home-progress-mascot',
-                                        ),
+                                        key: ValueKey('home-progress-mascot'),
                                         onTap: widget.onMascotTap,
                                         borderRadius: BorderRadius.circular(36),
                                         child: const CodifyMascot(
@@ -317,10 +311,10 @@ class _MapCaption extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, size: 14, color: AppColors.textSecondary),
-        const SizedBox(width: 4),
+        SizedBox(width: 4),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textSecondary,
             fontSize: 10,
             fontWeight: FontWeight.w800,

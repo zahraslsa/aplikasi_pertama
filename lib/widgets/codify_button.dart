@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import '../data/codify_settings.dart';
 import '../theme/app_colors.dart';
 
 class CodifyButton extends StatelessWidget {
@@ -20,7 +23,12 @@ class CodifyButton extends StatelessWidget {
       width: double.infinity,
       height: 52,
       child: ElevatedButton(
-        onPressed: isLoading ? null : onPressed,
+        onPressed: isLoading || onPressed == null
+            ? null
+            : () {
+                unawaited(CodifySettingsController.instance.playClick());
+                onPressed!();
+              },
         child: isLoading
             ? const SizedBox(
                 width: 22,

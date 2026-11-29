@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
+  static bool useDarkMode = false;
+
   static const Color sageGreen = Color(0xFF58B5FF);
   static const Color forestGreen = Color(0xFF1877F2);
   static const Color softCream = Color(0xFFF4F8FF);
@@ -30,20 +32,25 @@ class AppColors {
   static const Color sageForest = Color(0xFF244E86);
 
   static const Color primary = forestGreen;
-  static const Color primaryLight = warmBeige;
-  static const Color primaryDark = Color(0xFF123366);
+  static Color get primaryLight =>
+      useDarkMode ? const Color(0xFF28466C) : warmBeige;
+  static Color get primaryDark =>
+      useDarkMode ? const Color(0xFF246FE0) : const Color(0xFF123366);
 
-  static const Color background = softCream;
-  static const Color surface = softWhite;
+  static Color get background =>
+      useDarkMode ? const Color(0xFF101B30) : softCream;
+  static Color get surface => useDarkMode ? const Color(0xFF1A2B46) : softWhite;
 
-  static const Color textPrimary = darkText;
-  static const Color textSecondary = Color(0xFF5A6E8C);
+  static Color get textPrimary =>
+      useDarkMode ? const Color(0xFFF4F7FF) : darkText;
+  static Color get textSecondary =>
+      useDarkMode ? const Color(0xFFBDCAE0) : const Color(0xFF5A6E8C);
 
   static const Color success = Color(0xFF278FE3);
   static const Color warning = Color(0xFFE08A1E);
   static const Color error = Color(0xFFB23E45);
 
-  static const Color border = warmBeige;
+  static Color get border => useDarkMode ? const Color(0xFF354D6D) : warmBeige;
 
   static Color learningAccentFor(String materialNumber) {
     final number = int.tryParse(materialNumber);
@@ -54,6 +61,6 @@ class AppColors {
   }
 
   static Color softTint(Color color, {double opacity = 0.12}) {
-    return Color.alphaBlend(color.withValues(alpha: opacity), softWhite);
+    return Color.alphaBlend(color.withValues(alpha: opacity), surface);
   }
 }

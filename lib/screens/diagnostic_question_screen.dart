@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 
+import '../data/assessment_questions.dart';
 import '../data/learning_store.dart';
 import '../theme/app_colors.dart';
 import '../widgets/codify_button.dart';
 import 'diagnostic_result_screen.dart';
 
 class DiagnosticQuestionScreen extends StatefulWidget {
-  const DiagnosticQuestionScreen({super.key});
+  final AssessmentMode assessmentMode;
+
+  const DiagnosticQuestionScreen({
+    super.key,
+    this.assessmentMode = AssessmentMode.diagnostic,
+  });
 
   @override
   State<DiagnosticQuestionScreen> createState() =>
@@ -16,9 +22,17 @@ class DiagnosticQuestionScreen extends StatefulWidget {
 class _DiagnosticQuestionScreenState extends State<DiagnosticQuestionScreen> {
   int currentQuestion = 0;
 
-  final List<int?> answers = List.filled(25, null);
+  late final List<Map<String, dynamic>> questions =
+      switch (widget.assessmentMode) {
+        AssessmentMode.diagnostic => _diagnosticQuestions,
+        AssessmentMode.postTest => AssessmentQuestions.postTest,
+        AssessmentMode.applicationChallenge =>
+          AssessmentQuestions.applicationChallenge,
+      };
 
-  final List<Map<String, dynamic>> questions = [
+  late final List<int?> answers = List<int?>.filled(questions.length, null);
+
+  static const List<Map<String, dynamic>> _diagnosticQuestions = [
     // =========================
     // ALGORITMA & FLOWCHART
     // =========================
@@ -248,9 +262,7 @@ class _DiagnosticQuestionScreenState extends State<DiagnosticQuestionScreen> {
   void nextQuestion() {
     if (answers[currentQuestion] == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Pilih salah satu jawaban terlebih dahulu.'),
-        ),
+        SnackBar(content: Text('Pilih salah satu jawaban terlebih dahulu.')),
       );
       return;
     }
@@ -275,36 +287,49 @@ class _DiagnosticQuestionScreenState extends State<DiagnosticQuestionScreen> {
   Future<void> showResult() async {
     int totalCorrect = 0;
 
-    final Map<String, int> topicCorrect = {
-      'Algoritma & Flowchart': 0,
-      'Variabel & Tipe Data': 0,
-      'Operator': 0,
-      'Percabangan': 0,
-      'Perulangan': 0,
-    };
+    final Map<String, int> topicCorrect = {};
+    final Map<String, int> topicTotals = {};
 
     for (int i = 0; i < questions.length; i++) {
+      final topic = questions[i]['topic'] as String;
+      topicTotals[topic] = (topicTotals[topic] ?? 0) + 1;
       if (answers[i] == questions[i]['answer']) {
         totalCorrect++;
-
-        final topic = questions[i]['topic'] as String;
-        topicCorrect[topic] = topicCorrect[topic]! + 1;
+        topicCorrect[topic] = (topicCorrect[topic] ?? 0) + 1;
       }
     }
 
-    final Map<String, int> topicScores = {};
-
-    topicCorrect.forEach((topic, correct) {
-      topicScores[topic] = ((correct / 5) * 100).round();
-    });
+    final topicScores = <String, int>{
+      for (final entry in topicTotals.entries)
+        entry.key: (((topicCorrect[entry.key] ?? 0) / entry.value) * 100)
+            .round(),
+    };
 
     final overallScore = ((totalCorrect / questions.length) * 100).round();
+    int? preTestScore;
 
     try {
-      await LearningStore.saveDiagnosticResult(
-        overallScore: overallScore,
-        topicScores: topicScores,
-      );
+      if (widget.assessmentMode == AssessmentMode.diagnostic) {
+        await LearningStore.saveDiagnosticResult(
+          overallScore: overallScore,
+          topicScores: topicScores,
+        );
+      } else if (widget.assessmentMode == AssessmentMode.postTest) {
+        final diagnosticHistory = await LearningStore.getDiagnosticHistory();
+        preTestScore = diagnosticHistory.isEmpty
+            ? null
+            : diagnosticHistory.last['overallScore'] as int;
+        await LearningStore.savePostTestResult(
+          overallScore: overallScore,
+          topicScores: topicScores,
+          preTestScore: preTestScore,
+        );
+      } else {
+        await LearningStore.saveApplicationChallengeResult(
+          overallScore: overallScore,
+          topicScores: topicScores,
+        );
+      }
     } catch (error) {
       if (!mounted) {
         return;
@@ -324,6 +349,8 @@ class _DiagnosticQuestionScreenState extends State<DiagnosticQuestionScreen> {
         builder: (context) => DiagnosticResultScreen(
           topicScores: topicScores,
           overallScore: overallScore,
+          assessmentMode: widget.assessmentMode,
+          preTestScore: preTestScore,
         ),
       ),
     );
@@ -337,7 +364,7 @@ class _DiagnosticQuestionScreenState extends State<DiagnosticQuestionScreen> {
     final progress = (currentQuestion + 1) / questions.length;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Tes Diagnostik')),
+      appBar: AppBar(title: Text(widget.assessmentMode.title)),
       body: SafeArea(
         child: Column(
           children: [
@@ -359,7 +386,7 @@ class _DiagnosticQuestionScreenState extends State<DiagnosticQuestionScreen> {
                       children: [
                         Text(
                           'Soal ${currentQuestion + 1} dari ${questions.length}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: AppColors.textSecondary,
@@ -401,7 +428,7 @@ class _DiagnosticQuestionScreenState extends State<DiagnosticQuestionScreen> {
 
                     Text(
                       question['question'],
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 21,
                         height: 1.4,
                         fontWeight: FontWeight.bold,
@@ -494,7 +521,7 @@ class _DiagnosticQuestionScreenState extends State<DiagnosticQuestionScreen> {
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.06),
                     blurRadius: 10,
-                    offset: const Offset(0, -3),
+                    offset: Offset(0, -3),
                   ),
                 ],
               ),
@@ -506,7 +533,7 @@ class _DiagnosticQuestionScreenState extends State<DiagnosticQuestionScreen> {
                         onPressed: previousQuestion,
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 15),
-                          side: const BorderSide(color: AppColors.border),
+                          side: BorderSide(color: AppColors.border),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),

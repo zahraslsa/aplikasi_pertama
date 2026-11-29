@@ -1,14 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../data/learning_store.dart';
 import '../theme/app_colors.dart';
 import '../widgets/codify_mascot.dart';
+import '../widgets/codify_card_surface.dart';
 import 'material_practice_screen.dart';
 
 class MaterialDetailScreen extends StatelessWidget {
   final Map<String, dynamic> material;
+  final List<Map<String, dynamic>> materials;
 
-  const MaterialDetailScreen({super.key, required this.material});
+  const MaterialDetailScreen({
+    super.key,
+    required this.material,
+    this.materials = const [],
+  });
 
   static const Map<String, Map<String, dynamic>> contents = {
     '01': {
@@ -604,7 +611,7 @@ print(status);''',
                         ),
                         child: Text(
                           'MATERI $number / 12',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.darkText,
                             fontSize: 10,
                             fontWeight: FontWeight.w800,
@@ -614,19 +621,19 @@ print(status);''',
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
                   Text(
                     material['title'] as String,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.darkText,
                       fontSize: 23,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8),
                   Text(
                     material['subtitle'] as String,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 13,
                       height: 1.5,
@@ -635,38 +642,38 @@ print(status);''',
                 ],
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24),
             _sectionTitle('Pengantar Materi'),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Text(
               content['intro'] as String,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 14,
                 height: 1.7,
               ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
             _buildLearningObjectives(content['objectives'] as List<String>),
-            const SizedBox(height: 24),
+            SizedBox(height: 24),
             _sectionTitle('Konsep Penting'),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             ...(content['points'] as List<String>).map(
               (point) => Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.check_circle_outline_rounded,
                       color: AppColors.primary,
                       size: 20,
                     ),
-                    const SizedBox(width: 10),
+                    SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         point,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           height: 1.5,
                           color: AppColors.textPrimary,
@@ -699,7 +706,7 @@ print(status);''',
                 scrollDirection: Axis.horizontal,
                 child: SelectableText(
                   content['code'] as String,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'monospace',
                     fontSize: 13,
                     height: 1.7,
@@ -708,9 +715,9 @@ print(status);''',
                 ),
               ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
             _sectionTitle('Bedah Contoh'),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
@@ -720,7 +727,7 @@ print(status);''',
               ),
               child: Text(
                 content['explanation'] as String,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 13,
                   height: 1.55,
@@ -776,7 +783,7 @@ print(status);''',
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               '• ',
                               style: TextStyle(
                                 color: AppColors.primary,
@@ -786,7 +793,7 @@ print(status);''',
                             Expanded(
                               child: Text(
                                 item,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 13,
                                   height: 1.5,
                                   color: AppColors.textPrimary,
@@ -801,11 +808,89 @@ print(status);''',
               ),
             ),
             const SizedBox(height: 24),
-            MaterialLearningActions(material: material),
+            _buildVideoResource(context, material['title'] as String),
+            SizedBox(height: 20),
+            MaterialLearningActions(material: material, materials: materials),
           ],
         ),
       ),
     );
+  }
+
+  Widget _buildVideoResource(BuildContext context, String title) {
+    return CodifyCardSurface(
+      key: ValueKey('optional-youtube-resource'),
+      silhouette: CodifyCardSilhouette.speechBubble,
+      color: AppColors.softTint(AppColors.dustyRose, opacity: 0.12),
+      borderColor: AppColors.dustyRose.withValues(alpha: 0.38),
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: AppColors.dustyRose.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: Icon(
+              Icons.ondemand_video_rounded,
+              color: AppColors.dustyRose,
+            ),
+          ),
+          SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Video tambahan',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  'Cari penjelasan $title di YouTube. Memerlukan internet.',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            key: ValueKey('open-youtube-search'),
+            tooltip: 'Cari video di YouTube',
+            onPressed: () => _openYouTubeSearch(context, title),
+            icon: Icon(Icons.open_in_new_rounded),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openYouTubeSearch(BuildContext context, String title) async {
+    final uri = Uri.https('www.youtube.com', '/results', {
+      'search_query': '$title dasar pemrograman bahasa Indonesia',
+    });
+    try {
+      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+        throw StateError('Tidak ada aplikasi yang dapat membuka tautan.');
+      }
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Video memerlukan koneksi internet dan browser atau YouTube.',
+          ),
+        ),
+      );
+    }
   }
 
   Widget _buildLearningObjectives(List<String> objectives) {
@@ -859,7 +944,7 @@ print(status);''',
                   Expanded(
                     child: Text(
                       objective,
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: AppColors.softWhite,
                         fontSize: 13,
                         height: 1.4,
@@ -887,12 +972,12 @@ print(status);''',
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.auto_awesome_rounded, color: AppColors.softLilac),
-          const SizedBox(width: 10),
+          Icon(Icons.auto_awesome_rounded, color: AppColors.softLilac),
+          SizedBox(width: 10),
           Expanded(
             child: Text(
               guide,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 13,
                 height: 1.55,
@@ -950,11 +1035,11 @@ print(status);''',
                   size: 21,
                 ),
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: 10),
               Expanded(
                 child: Text(
                   example['title'] as String,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -963,10 +1048,10 @@ print(status);''',
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           Text(
             example['explanation'] as String,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 13,
               height: 1.5,
@@ -984,7 +1069,7 @@ print(status);''',
               scrollDirection: Axis.horizontal,
               child: SelectableText(
                 example['code'] as String,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.softWhite,
                   fontFamily: 'monospace',
                   fontSize: 12,
@@ -1018,16 +1103,16 @@ print(status);''',
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.error_outline_rounded,
                       color: AppColors.dustyRose,
                       size: 19,
                     ),
-                    const SizedBox(width: 9),
+                    SizedBox(width: 9),
                     Expanded(
                       child: Text(
                         mistake,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 13,
                           height: 1.45,
@@ -1060,7 +1145,7 @@ print(status);''',
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Icon(Icons.terminal_rounded, color: AppColors.butterYellow),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Expanded(
             child: SelectableText(
               output,
@@ -1103,7 +1188,7 @@ print(status);''',
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'TANTANGAN MINI',
                       style: TextStyle(
                         color: AppColors.primaryDark,
@@ -1115,7 +1200,7 @@ print(status);''',
                     const SizedBox(height: 7),
                     Text(
                       exercise,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 14,
                         height: 1.45,
@@ -1125,8 +1210,8 @@ print(status);''',
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              const CodifyMascot(size: 54),
+              SizedBox(width: 8),
+              CodifyMascot(size: 54),
             ],
           ),
           Theme(
@@ -1138,11 +1223,11 @@ print(status);''',
                 childrenPadding: const EdgeInsets.only(bottom: 14),
                 iconColor: AppColors.primaryDark,
                 collapsedIconColor: AppColors.primaryDark,
-                leading: const Icon(
+                leading: Icon(
                   Icons.lightbulb_outline_rounded,
                   color: AppColors.primaryDark,
                 ),
-                title: const Text(
+                title: Text(
                   'Tampilkan petunjuk',
                   style: TextStyle(
                     color: AppColors.primaryDark,
@@ -1155,7 +1240,7 @@ print(status);''',
                     alignment: Alignment.centerLeft,
                     child: Text(
                       hint,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 13,
                         height: 1.5,
@@ -1174,7 +1259,7 @@ print(status);''',
   Widget _sectionTitle(String title) {
     return Text(
       title,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 19,
         fontWeight: FontWeight.bold,
         color: AppColors.textPrimary,
@@ -1185,8 +1270,13 @@ print(status);''',
 
 class MaterialLearningActions extends StatefulWidget {
   final Map<String, dynamic> material;
+  final List<Map<String, dynamic>> materials;
 
-  const MaterialLearningActions({super.key, required this.material});
+  const MaterialLearningActions({
+    super.key,
+    required this.material,
+    this.materials = const [],
+  });
 
   @override
   State<MaterialLearningActions> createState() =>
@@ -1236,6 +1326,32 @@ class _MaterialLearningActionsState extends State<MaterialLearningActions> {
     }
   }
 
+  Map<String, dynamic>? _adjacentMaterial(int offset) {
+    final materials = widget.materials;
+    final index = materials.indexWhere(
+      (item) => item['number'] == widget.material['number'],
+    );
+    final destinationIndex = index + offset;
+    if (index < 0 ||
+        destinationIndex < 0 ||
+        destinationIndex >= materials.length) {
+      return null;
+    }
+    return materials[destinationIndex];
+  }
+
+  Future<void> _openAdjacentMaterial(Map<String, dynamic> material) async {
+    await Navigator.pushReplacement<void, void>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => MaterialDetailScreen(
+          material: material,
+          materials: widget.materials,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -1275,6 +1391,8 @@ class _MaterialLearningActionsState extends State<MaterialLearningActions> {
               widget.material['number'],
             );
             if (isCompleted) {
+              final previous = _adjacentMaterial(-1);
+              final next = _adjacentMaterial(1);
               return Column(
                 children: [
                   const ListTile(
@@ -1289,6 +1407,33 @@ class _MaterialLearningActionsState extends State<MaterialLearningActions> {
                       _isSaving ? 'Memperbarui...' : 'Batalkan Status Selesai',
                     ),
                   ),
+                  if (previous != null || next != null) ...[
+                    SizedBox(height: 14),
+                    Row(
+                      children: [
+                        if (previous != null)
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              key: ValueKey('previous-material'),
+                              onPressed: () => _openAdjacentMaterial(previous),
+                              icon: Icon(Icons.arrow_back_rounded),
+                              label: Text('Materi sebelumnya'),
+                            ),
+                          ),
+                        if (previous != null && next != null)
+                          SizedBox(width: 10),
+                        if (next != null)
+                          Expanded(
+                            child: FilledButton.icon(
+                              key: ValueKey('next-material'),
+                              onPressed: () => _openAdjacentMaterial(next),
+                              icon: Icon(Icons.arrow_forward_rounded),
+                              label: Text('Materi berikutnya'),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
                 ],
               );
             }

@@ -6,6 +6,9 @@ class LearningStore {
   LearningStore._();
 
   static const _diagnosticHistoryKey = 'codify.diagnosticHistory';
+  static const _postTestHistoryKey = 'codify.postTestHistory';
+  static const _applicationChallengeHistoryKey =
+      'codify.applicationChallengeHistory';
   static const _practiceHistoryKey = 'codify.practiceHistory';
   static const _completedMaterialsKey = 'codify.completedMaterials';
   static const _profileKey = 'codify.profile';
@@ -27,6 +30,53 @@ class LearningStore {
       'completedAt': DateTime.now().toIso8601String(),
     });
     await _writeString(preferences, _diagnosticHistoryKey, jsonEncode(history));
+  }
+
+  static Future<List<Map<String, dynamic>>> getPostTestHistory() async {
+    final preferences = await SharedPreferences.getInstance();
+    return _readMapList(preferences.getString(_postTestHistoryKey));
+  }
+
+  static Future<void> savePostTestResult({
+    required int overallScore,
+    required Map<String, int> topicScores,
+    required int? preTestScore,
+  }) async {
+    final preferences = await SharedPreferences.getInstance();
+    final history = _readMapList(preferences.getString(_postTestHistoryKey));
+    history.add({
+      'overallScore': overallScore,
+      'topicScores': topicScores,
+      'preTestScore': preTestScore,
+      'completedAt': DateTime.now().toIso8601String(),
+    });
+    await _writeString(preferences, _postTestHistoryKey, jsonEncode(history));
+  }
+
+  static Future<List<Map<String, dynamic>>>
+  getApplicationChallengeHistory() async {
+    final preferences = await SharedPreferences.getInstance();
+    return _readMapList(preferences.getString(_applicationChallengeHistoryKey));
+  }
+
+  static Future<void> saveApplicationChallengeResult({
+    required int overallScore,
+    required Map<String, int> topicScores,
+  }) async {
+    final preferences = await SharedPreferences.getInstance();
+    final history = _readMapList(
+      preferences.getString(_applicationChallengeHistoryKey),
+    );
+    history.add({
+      'overallScore': overallScore,
+      'topicScores': topicScores,
+      'completedAt': DateTime.now().toIso8601String(),
+    });
+    await _writeString(
+      preferences,
+      _applicationChallengeHistoryKey,
+      jsonEncode(history),
+    );
   }
 
   static Future<List<Map<String, dynamic>>> getPracticeHistory() async {

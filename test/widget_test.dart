@@ -1,4 +1,6 @@
 import 'package:aplikasi_pertama/data/learning_store.dart';
+import 'package:aplikasi_pertama/data/assessment_questions.dart';
+import 'package:aplikasi_pertama/data/codify_settings.dart';
 import 'package:aplikasi_pertama/main.dart';
 import 'package:aplikasi_pertama/screens/dashboard_screen.dart';
 import 'package:aplikasi_pertama/screens/diagnostic_question_screen.dart';
@@ -8,6 +10,7 @@ import 'package:aplikasi_pertama/screens/material_detail_screen.dart';
 import 'package:aplikasi_pertama/screens/material_practice_screen.dart';
 import 'package:aplikasi_pertama/screens/material_screen.dart';
 import 'package:aplikasi_pertama/screens/progress_screen.dart';
+import 'package:aplikasi_pertama/screens/settings_screen.dart';
 import 'package:aplikasi_pertama/widgets/codify_mascot.dart';
 import 'package:aplikasi_pertama/widgets/codify_progress_map.dart';
 import 'package:flutter/material.dart';
@@ -15,8 +18,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  setUp(() {
+  setUp(() async {
     SharedPreferences.setMockInitialValues({});
+    await CodifySettingsController.instance.load();
   });
 
   testWidgets('home connects to material list and interactive practice', (
@@ -44,7 +48,9 @@ void main() {
     await tester.ensureVisible(find.text('Mulai Latihan Interaktif'));
     await tester.tap(find.text('Mulai Latihan Interaktif'));
     await tester.pumpAndSettle();
-    expect(find.text('Soal 1 dari 2'), findsOneWidget);
+    final practiceQuestions = MaterialPracticeScreen.questionsFor('01');
+    expect(practiceQuestions, hasLength(5));
+    expect(find.text('Soal 1 dari 5'), findsOneWidget);
 
     await tester.tap(find.text('Menyusun langkah penyelesaian masalah'));
     await tester.tap(find.text('Periksa Jawaban'));
@@ -60,9 +66,24 @@ void main() {
     await tester.ensureVisible(find.text('Soal Berikutnya'));
     await tester.tap(find.text('Soal Berikutnya'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Belah ketupat'));
-    await tester.tap(find.text('Periksa Jawaban'));
-    await tester.pumpAndSettle();
+
+    for (
+      var questionIndex = 1;
+      questionIndex < practiceQuestions.length;
+      questionIndex++
+    ) {
+      final question = practiceQuestions[questionIndex];
+      await tester.tap(find.text(question.options[question.answer]).first);
+      await tester.tap(find.text('Periksa Jawaban'));
+      await tester.pumpAndSettle();
+      expect(find.text('Jawaban benar!'), findsOneWidget);
+
+      if (questionIndex < practiceQuestions.length - 1) {
+        await tester.ensureVisible(find.text('Soal Berikutnya'));
+        await tester.tap(find.text('Soal Berikutnya'));
+        await tester.pumpAndSettle();
+      }
+    }
     expect(find.text('Nilai latihan: 100/100'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Simpan Hasil Latihan'));
@@ -291,7 +312,7 @@ void main() {
       materialTitle: 'Algoritma & Flowchart',
       score: 50,
       correctAnswers: 1,
-      totalQuestions: 2,
+      totalQuestions: 5,
     );
 
     await tester.pumpWidget(const MaterialApp(home: ProgressScreen()));
@@ -345,7 +366,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('progress-recommendation-tile')),
-        matching: find.text('Operator'),
+        matching: find.text('Algoritma & Flowchart'),
       ),
       findsOneWidget,
     );
@@ -513,7 +534,7 @@ void main() {
       final questions = MaterialPracticeScreen.questionsFor(
         material['number'] as String,
       );
-      expect(questions, isNotEmpty);
+      expect(questions, hasLength(5));
       for (final question in questions) {
         expect(
           question.answer,
@@ -534,7 +555,7 @@ void main() {
       materialTitle: 'Operator',
       score: 100,
       correctAnswers: 2,
-      totalQuestions: 2,
+      totalQuestions: 5,
     );
     final diagnosticHistory = await LearningStore.getDiagnosticHistory();
     final practiceHistory = await LearningStore.getPracticeHistory();
@@ -542,5 +563,141 @@ void main() {
     expect(diagnosticHistory.single['overallScore'], 80);
     expect(practiceHistory.single['score'], 100);
     expect(completedMaterials, contains('03'));
+  });
+
+  testWidgets('settings persist dark mode and sound preference', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const CodifyApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('open-settings')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SettingsScreen), findsOneWidget);
+    final darkModeSwitch = find.byKey(const ValueKey('setting-Mode gelap'));
+    await tester.tap(darkModeSwitch);
+    await tester.pumpAndSettle();
+
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.themeMode, ThemeMode.dark);
+    expect(app.darkTheme?.colorScheme.brightness, Brightness.dark);
+    expect(CodifySettingsController.instance.themeMode, ThemeMode.dark);
+
+    await CodifySettingsController.instance.setSoundEffectsEnabled(false);
+    await CodifySettingsController.instance.load();
+    expect(CodifySettingsController.instance.soundEffectsEnabled, isFalse);
+  });
+
+  testWidgets('post-test unlocks after diagnostic and five core lessons', (
+    tester,
+  ) async {
+    await LearningStore.saveDiagnosticResult(
+      overallScore: 48,
+      topicScores: const {
+        'Algoritma & Flowchart': 40,
+        'Variabel & Tipe Data': 40,
+        'Operator': 60,
+        'Percabangan': 40,
+        'Perulangan': 60,
+      },
+    );
+    for (final materialNumber in ['01', '02', '03', '04', '05']) {
+      await LearningStore.markMaterialCompleted(materialNumber);
+    }
+    expect(await LearningStore.getDiagnosticHistory(), hasLength(1));
+    expect(await LearningStore.getCompletedMaterials(), hasLength(5));
+
+    await tester.pumpWidget(const MaterialApp(home: ProgressScreen()));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Evaluasi akhir'),
+      260,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(
+      tester
+          .widgetList<Text>(find.byType(Text))
+          .map((widget) => widget.data)
+          .join(' | '),
+      isNot(contains('Progres gagal dimuat')),
+    );
+    final startPostTest = find.byKey(const ValueKey('start-post-test'));
+    await tester.scrollUntilVisible(
+      startPostTest,
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(startPostTest).onPressed, isNotNull);
+    expect(AssessmentQuestions.postTest, hasLength(25));
+    expect(AssessmentQuestions.applicationChallenge, hasLength(5));
+
+    await tester.tap(startPostTest);
+    await tester.pumpAndSettle();
+    expect(find.text('Post-test'), findsOneWidget);
+    expect(find.text('Soal 1 dari 25'), findsOneWidget);
+  });
+
+  testWidgets('perfect post-test opens the application challenge', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DiagnosticResultScreen(
+          overallScore: 100,
+          topicScores: const {
+            'Algoritma & Flowchart': 100,
+            'Variabel & Tipe Data': 100,
+            'Operator': 100,
+            'Percabangan': 100,
+            'Perulangan': 100,
+          },
+          assessmentMode: AssessmentMode.postTest,
+          preTestScore: 72,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final challengeButton = find.byKey(
+      const ValueKey('start-application-challenge'),
+    );
+    await tester.scrollUntilVisible(
+      challengeButton,
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(challengeButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tantangan Penerapan'), findsOneWidget);
+    expect(find.text('Soal 1 dari 5'), findsOneWidget);
+  });
+
+  testWidgets('completed lesson opens the next lesson directly', (
+    tester,
+  ) async {
+    await LearningStore.markMaterialCompleted('01');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MaterialDetailScreen(
+          material: MaterialScreen.allMaterials.first,
+          materials: MaterialScreen.allMaterials,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final nextMaterial = find.byKey(const ValueKey('next-material'));
+    await tester.scrollUntilVisible(
+      nextMaterial,
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(nextMaterial);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Materi 02'), findsOneWidget);
+    expect(find.text('Variabel & Tipe Data'), findsWidgets);
   });
 }

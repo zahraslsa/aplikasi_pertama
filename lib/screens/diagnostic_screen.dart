@@ -66,14 +66,14 @@ class DiagnosticScreen extends StatelessWidget {
                         color: AppColors.dustyBlue,
                         borderRadius: BorderRadius.circular(24),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.psychology_alt_rounded,
                         size: 44,
                         color: AppColors.darkText,
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    const Text(
+                    SizedBox(height: 20),
+                    Text(
                       'Kenali Kemampuanmu!',
                       textAlign: TextAlign.center,
                       style: TextStyle(
@@ -82,8 +82,8 @@ class DiagnosticScreen extends StatelessWidget {
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    const Text(
+                    SizedBox(height: 10),
+                    Text(
                       'Tes ini membantu mengidentifikasi '
                       'pemahaman awalmu tentang dasar '
                       'pemrograman agar proses belajarmu '
@@ -99,9 +99,9 @@ class DiagnosticScreen extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 24),
+              SizedBox(height: 24),
 
-              const Text(
+              Text(
                 'Informasi Tes',
                 style: TextStyle(
                   fontSize: 19,
@@ -121,7 +121,7 @@ class DiagnosticScreen extends StatelessWidget {
                       'Pilihan ganda',
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12),
                   Expanded(
                     child: _buildInfoCard(
                       Icons.menu_book_outlined,
@@ -132,9 +132,9 @@ class DiagnosticScreen extends StatelessWidget {
                 ],
               ),
 
-              const SizedBox(height: 26),
+              SizedBox(height: 26),
 
-              const Text(
+              Text(
                 'Materi yang Diujikan',
                 style: TextStyle(
                   fontSize: 19,
@@ -143,9 +143,9 @@ class DiagnosticScreen extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 6),
+              SizedBox(height: 6),
 
-              const Text(
+              Text(
                 'Tes mencakup lima topik berikut.',
                 style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
               ),
@@ -179,23 +179,23 @@ class DiagnosticScreen extends StatelessWidget {
                           size: 25,
                         ),
                       ),
-                      const SizedBox(width: 14),
+                      SizedBox(width: 14),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               topic['title'] as String,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.textPrimary,
                               ),
                             ),
-                            const SizedBox(height: 5),
+                            SizedBox(height: 5),
                             Text(
                               topic['description'] as String,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 height: 1.4,
                                 color: AppColors.textSecondary,
@@ -209,7 +209,7 @@ class DiagnosticScreen extends StatelessWidget {
                 );
               }),
 
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
 
               Container(
                 padding: const EdgeInsets.all(16),
@@ -217,7 +217,7 @@ class DiagnosticScreen extends StatelessWidget {
                   color: AppColors.warmBeige,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Row(
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(Icons.info_outline_rounded, color: AppColors.warning),
@@ -252,7 +252,7 @@ class DiagnosticScreen extends StatelessWidget {
                 },
               ),
 
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
             ],
           ),
         ),
@@ -271,10 +271,10 @@ class DiagnosticScreen extends StatelessWidget {
       child: Column(
         children: [
           Icon(icon, size: 27, color: AppColors.primary),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: AppColors.textPrimary,
@@ -284,10 +284,7 @@ class DiagnosticScreen extends StatelessWidget {
           Text(
             subtitle,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.textSecondary,
-            ),
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
         ],
       ),

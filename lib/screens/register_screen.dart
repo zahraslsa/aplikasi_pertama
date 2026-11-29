@@ -85,7 +85,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
+          icon: Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -95,11 +95,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const CodifyLogo(size: 60),
+              CodifyLogo(size: 60),
 
-              const SizedBox(height: 28),
+              SizedBox(height: 28),
 
-              const Text(
+              Text(
                 'Buat Akun Baru',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -109,9 +109,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
 
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
 
-              const Text(
+              Text(
                 'Daftar dan mulai perjalanan belajar coding-mu!',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
@@ -189,7 +189,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
 
-              const SizedBox(height: 28),
+              SizedBox(height: 28),
 
               CodifyButton(
                 text: 'Daftar',
@@ -197,12 +197,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 isLoading: isSaving,
               ),
 
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
 
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
+                  Text(
                     'Sudah punya akun?',
                     style: TextStyle(
                       fontSize: 14,

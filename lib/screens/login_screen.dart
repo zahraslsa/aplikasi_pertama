@@ -37,13 +37,13 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 16),
+                SizedBox(height: 16),
 
-                const CodifyLogo(size: 76),
+                CodifyLogo(size: 76),
 
-                const SizedBox(height: 36),
+                SizedBox(height: 36),
 
-                const Text(
+                Text(
                   'Selamat Datang!',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -53,9 +53,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
 
-                const Text(
+                Text(
                   'Masuk dan lanjutkan perjalanan belajar coding-mu.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -105,7 +105,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     if (usernameController.text.trim().isEmpty ||
                         passwordController.text.isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                           content: Text('Username dan password harus diisi.'),
                         ),
                       );
@@ -115,18 +115,18 @@ class _LoginScreenState extends State<LoginScreen> {
                     Navigator.pushReplacement(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const DashboardScreen(),
+                        builder: (context) => DashboardScreen(),
                       ),
                     );
                   },
                 ),
 
-                const SizedBox(height: 24),
+                SizedBox(height: 24),
 
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
+                    Text(
                       'Belum punya akun? ',
                       style: TextStyle(
                         color: AppColors.textSecondary,
@@ -138,12 +138,12 @@ class _LoginScreenState extends State<LoginScreen> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const RegisterScreen(),
+                            builder: (context) => RegisterScreen(),
                           ),
                         );
                       },
 
-                      child: const Text(
+                      child: Text(
                         'Daftar',
                         style: TextStyle(
                           color: AppColors.primary,
@@ -154,9 +154,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   ],
                 ),
 
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
 
-                const Text(
+                Text(
                   'Belajar coding jadi lebih terarah bersama CODIFY.',
                   textAlign: TextAlign.center,
                   style: TextStyle(

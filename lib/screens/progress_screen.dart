@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../data/learning_store.dart';
+import '../data/assessment_questions.dart';
 import '../theme/app_colors.dart';
 import 'history_screen.dart';
+import 'diagnostic_question_screen.dart';
 import 'material_detail_screen.dart';
 import 'material_screen.dart';
 import '../widgets/codify_mascot.dart';
@@ -29,11 +31,15 @@ class _ProgressScreenState extends State<ProgressScreen> {
       LearningStore.getCompletedMaterials(),
       LearningStore.getDiagnosticHistory(),
       LearningStore.getPracticeHistory(),
+      LearningStore.getPostTestHistory(),
+      LearningStore.getApplicationChallengeHistory(),
     ]);
     return _ProgressData(
       completedMaterials: values[0] as Set<String>,
       diagnosticHistory: values[1] as List<Map<String, dynamic>>,
       practiceHistory: values[2] as List<Map<String, dynamic>>,
+      postTestHistory: values[3] as List<Map<String, dynamic>>,
+      applicationChallengeHistory: values[4] as List<Map<String, dynamic>>,
     );
   }
 
@@ -43,22 +49,34 @@ class _ProgressScreenState extends State<ProgressScreen> {
 
   Map<String, dynamic>? _recommendMaterial(
     List<Map<String, dynamic>> diagnosticHistory,
+    List<Map<String, dynamic>> practiceHistory,
     Set<String> completedMaterials,
   ) {
-    if (diagnosticHistory.isEmpty) {
-      return null;
+    if (practiceHistory.isNotEmpty) {
+      final latestPractice = practiceHistory.last;
+      if ((latestPractice['score'] as int) < 80) {
+        return MaterialScreen.materialForNumber(
+          latestPractice['materialNumber'] as String,
+        );
+      }
     }
 
-    final latest = diagnosticHistory.last;
-    final scores = Map<String, dynamic>.from(latest['topicScores'] as Map);
-    final belowTarget =
-        scores.entries.where((entry) => (entry.value as int) < 80).toList()
-          ..sort((a, b) => (a.value as int).compareTo(b.value as int));
+    if (diagnosticHistory.isNotEmpty) {
+      final latest = diagnosticHistory.last;
+      final scores = Map<String, dynamic>.from(latest['topicScores'] as Map);
+      final belowTarget =
+          scores.entries.where((entry) => (entry.value as int) < 80).toList()
+            ..sort((a, b) => (a.value as int).compareTo(b.value as int));
 
-    if (belowTarget.isNotEmpty) {
-      return MaterialScreen.materialForTopic(belowTarget.first.key);
+      for (final entry in belowTarget) {
+        final material = MaterialScreen.materialForTopic(entry.key);
+        if (!completedMaterials.contains(material['number'])) {
+          return material;
+        }
+      }
     }
-    for (final material in MaterialScreen.additionalMaterials) {
+
+    for (final material in MaterialScreen.allMaterials) {
       if (!completedMaterials.contains(material['number'])) {
         return material;
       }
@@ -127,7 +145,12 @@ class _ProgressScreenState extends State<ProgressScreen> {
                     .round();
           final recommendation = _recommendMaterial(
             data.diagnosticHistory,
+            data.practiceHistory,
             data.completedMaterials,
+          );
+          final coreMaterialsCompleted = MaterialScreen.basicMaterials.every(
+            (material) =>
+                data.completedMaterials.contains(material['number'] as String),
           );
           final latestTopicScores = data.diagnosticHistory.isEmpty
               ? null
@@ -148,7 +171,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 progress: progress,
                 progressPercent: progressPercent,
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               Row(
                 children: [
                   Expanded(
@@ -174,12 +197,18 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: 20),
               _buildCompetencyCard(latestTopicScores),
-              const SizedBox(height: 20),
+              SizedBox(height: 20),
               _buildLearningMap(data),
-              const SizedBox(height: 24),
-              const Text(
+              SizedBox(height: 20),
+              _buildEvaluationCard(
+                context,
+                data,
+                coreMaterialsCompleted: coreMaterialsCompleted,
+              ),
+              SizedBox(height: 24),
+              Text(
                 'Pencapaian belajar',
                 style: TextStyle(
                   color: AppColors.textPrimary,
@@ -187,8 +216,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 5),
-              const Text(
+              SizedBox(height: 5),
+              Text(
                 'Badge terbuka berdasarkan materi yang sudah selesai.',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
               ),
@@ -213,7 +242,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                       icon: Icons.workspace_premium_rounded,
                       isUnlocked: completedCount >= 5,
                     ),
-                    const SizedBox(width: 10),
+                    SizedBox(width: 10),
                     _AchievementCard(
                       title: 'Tuntas semua',
                       detail: 'Selesaikan semua materi',
@@ -226,10 +255,10 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 22),
+              SizedBox(height: 22),
               _buildMotivationCard(completedCount, totalMaterials),
-              const SizedBox(height: 24),
-              const Text(
+              SizedBox(height: 24),
+              Text(
                 'Rekomendasi berikutnya',
                 style: TextStyle(
                   color: AppColors.textPrimary,
@@ -252,10 +281,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                     data.diagnosticHistory.isEmpty
                         ? 'Kerjakan tes diagnostik untuk mendapatkan rekomendasi materi yang sesuai.'
                         : 'Semua materi pengayaan telah selesai. Hebat, pertahankan progres belajarmu!',
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      height: 1.5,
-                    ),
+                    style: TextStyle(color: AppColors.textPrimary, height: 1.5),
                   ),
                 )
               else
@@ -274,17 +300,24 @@ class _ProgressScreenState extends State<ProgressScreen> {
                     ),
                     title: Text(recommendation['title'] as String),
                     subtitle: Text(
-                      allTopicsAtTarget
-                          ? 'Semua kompetensi mencapai target. Lanjutkan materi pengayaan.'
-                          : 'Materi dipilih dari kompetensi dengan nilai terendah pada tes terakhir.',
+                      data.practiceHistory.isNotEmpty &&
+                              (data.practiceHistory.last['score'] as int) < 80
+                          ? 'Latihan terakhir mendapat ${data.practiceHistory.last['score']}/100. Umpan balik mengarahkanmu untuk mengulang materi ini.'
+                          : allTopicsAtTarget
+                          ? 'Semua kompetensi mencapai target. Lanjutkan materi berikutnya.'
+                          : data.diagnosticHistory.isEmpty
+                          ? 'Mulai dari materi ini. Kerjakan tes diagnostik untuk rekomendasi yang lebih terarah.'
+                          : 'Pilihan ini memakai hasil tes diagnostik dan materi yang belum selesai.',
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () async {
                       await Navigator.push<void>(
                         context,
                         MaterialPageRoute(
-                          builder: (context) =>
-                              MaterialDetailScreen(material: recommendation),
+                          builder: (context) => MaterialDetailScreen(
+                            material: recommendation,
+                            materials: MaterialScreen.allMaterials,
+                          ),
                         ),
                       );
                       if (mounted) {
@@ -312,9 +345,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 onPressed: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (context) => const HistoryScreen(),
-                    ),
+                    MaterialPageRoute(builder: (context) => HistoryScreen()),
                   );
                 },
                 icon: const Icon(Icons.history_rounded),
@@ -323,6 +354,111 @@ class _ProgressScreenState extends State<ProgressScreen> {
             ],
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildEvaluationCard(
+    BuildContext context,
+    _ProgressData data, {
+    required bool coreMaterialsCompleted,
+  }) {
+    final hasPreTest = data.diagnosticHistory.isNotEmpty;
+    final isUnlocked = hasPreTest && coreMaterialsCompleted;
+    final latestPostTest = data.postTestHistory.isEmpty
+        ? null
+        : data.postTestHistory.last;
+    final latestChallenge = data.applicationChallengeHistory.isEmpty
+        ? null
+        : data.applicationChallengeHistory.last;
+    final status = !hasPreTest
+        ? 'Kerjakan tes diagnostik terlebih dahulu agar hasil akhir dapat dibandingkan.'
+        : !coreMaterialsCompleted
+        ? 'Selesaikan lima materi dasar setelah tes diagnostik untuk membuka post-test.'
+        : latestPostTest == null
+        ? 'Lima materi dasar selesai. Coba post-test untuk melihat perkembangan dari pre-test.'
+        : 'Post-test terakhir: ${latestPostTest['overallScore']}/100.';
+
+    return CodifyCardSurface(
+      key: ValueKey('final-evaluation-card'),
+      silhouette: CodifyCardSilhouette.foldedNote,
+      color: AppColors.softTint(AppColors.butterYellow, opacity: 0.24),
+      borderColor: AppColors.butterYellow.withValues(alpha: 0.55),
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.fact_check_rounded, color: AppColors.primary),
+              SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Evaluasi akhir',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              if (isUnlocked)
+                Icon(Icons.lock_open_rounded, color: AppColors.primary),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Post-test berisi 25 soal seimbang pada lima kompetensi dasar dan membandingkan hasil dengan pre-test.',
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: AppColors.textSecondary, height: 1.45),
+          ),
+          SizedBox(height: 8),
+          Text(
+            status,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w600,
+              height: 1.45,
+            ),
+          ),
+          if (latestChallenge != null) ...[
+            SizedBox(height: 8),
+            Text(
+              'Tantangan penerapan terakhir: ${latestChallenge['overallScore']}/100.',
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: AppColors.textSecondary),
+            ),
+          ],
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              key: ValueKey('start-post-test'),
+              onPressed: isUnlocked
+                  ? () async {
+                      await Navigator.push<void>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => DiagnosticQuestionScreen(
+                            assessmentMode: AssessmentMode.postTest,
+                          ),
+                        ),
+                      );
+                      if (context.mounted) {
+                        _reload();
+                      }
+                    }
+                  : null,
+              icon: Icon(
+                latestPostTest == null
+                    ? Icons.play_arrow_rounded
+                    : Icons.replay_rounded,
+              ),
+              label: Text(
+                latestPostTest == null ? 'Mulai Post-test' : 'Ulangi Post-test',
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -394,7 +530,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                     ),
                     Text(
                       '$progressPercent%',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.butterYellow,
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
@@ -419,7 +555,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             '$remainingCount materi belum selesai',
             style: const TextStyle(color: AppColors.softWhite, fontSize: 13),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
             child: LinearProgressIndicator(
@@ -429,7 +565,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               valueColor: const AlwaysStoppedAnimation(AppColors.butterYellow),
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Text(
             '$progressPercent% progres belajar',
             style: const TextStyle(
@@ -484,7 +620,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Peta kompetensi',
                       style: TextStyle(
                         color: AppColors.textPrimary,
@@ -493,7 +629,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    const Text(
+                    Text(
                       'Pahami kekuatan dan fokus belajarmu',
                       style: TextStyle(
                         color: AppColors.textSecondary,
@@ -523,7 +659,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                     size: 20,
                   ),
                   const SizedBox(width: 10),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Belum ada hasil tes diagnostik. Skor kompetensi akan muncul setelah tes pertama.',
                       style: TextStyle(
@@ -602,7 +738,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -677,8 +813,10 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 await Navigator.push<void>(
                   context,
                   MaterialPageRoute(
-                    builder: (context) =>
-                        MaterialDetailScreen(material: material),
+                    builder: (context) => MaterialDetailScreen(
+                      material: material,
+                      materials: MaterialScreen.allMaterials,
+                    ),
                   ),
                 );
                 if (mounted) {
@@ -729,7 +867,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 const SizedBox(height: 6),
                 Text(
                   message,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 12,
                     height: 1.45,
@@ -750,11 +888,15 @@ class _ProgressData {
   final Set<String> completedMaterials;
   final List<Map<String, dynamic>> diagnosticHistory;
   final List<Map<String, dynamic>> practiceHistory;
+  final List<Map<String, dynamic>> postTestHistory;
+  final List<Map<String, dynamic>> applicationChallengeHistory;
 
   const _ProgressData({
     required this.completedMaterials,
     required this.diagnosticHistory,
     required this.practiceHistory,
+    required this.postTestHistory,
+    required this.applicationChallengeHistory,
   });
 }
 
@@ -795,10 +937,10 @@ class _SummaryCard extends StatelessWidget {
             ),
             child: Icon(icon, color: iconColor, size: 22),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: 22,
               fontWeight: FontWeight.bold,
@@ -872,7 +1014,7 @@ class _CompetencyDiagramNode extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 10),
+          SizedBox(width: 10),
           Expanded(
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -891,13 +1033,13 @@ class _CompetencyDiagramNode extends StatelessWidget {
                           topic,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        SizedBox(height: 4),
                         Text(
                           reachedTarget ? 'Target tercapai' : 'Perlu diasah',
                           style: TextStyle(
@@ -928,7 +1070,7 @@ class _CompetencyDiagramNode extends StatelessWidget {
                         ),
                         Text(
                           '$score',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.darkText,
                             fontSize: 11,
                             fontWeight: FontWeight.w800,
@@ -1080,7 +1222,7 @@ class _LearningMapNode extends StatelessWidget {
                         ),
                         child: Icon(icon, color: AppColors.darkText, size: 20),
                       ),
-                      const SizedBox(width: 10),
+                      SizedBox(width: 10),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1089,13 +1231,13 @@ class _LearningMapNode extends StatelessWidget {
                               '$number  $title',
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textPrimary,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
-                            const SizedBox(height: 5),
+                            SizedBox(height: 5),
                             Row(
                               children: [
                                 Container(
@@ -1106,7 +1248,7 @@ class _LearningMapNode extends StatelessWidget {
                                     shape: BoxShape.circle,
                                   ),
                                 ),
-                                const SizedBox(width: 5),
+                                SizedBox(width: 5),
                                 Expanded(
                                   child: Text(
                                     status,
@@ -1122,7 +1264,7 @@ class _LearningMapNode extends StatelessWidget {
                                 if (score != null)
                                   Text(
                                     '$score/100',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColors.textSecondary,
                                       fontSize: 10,
                                       fontWeight: FontWeight.w600,
@@ -1133,8 +1275,8 @@ class _LearningMapNode extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(width: 4),
-                      const Icon(
+                      SizedBox(width: 4),
+                      Icon(
                         Icons.chevron_right_rounded,
                         color: AppColors.textSecondary,
                         size: 18,
@@ -1227,26 +1369,23 @@ class _AchievementCard extends StatelessWidget {
               ),
             ],
           ),
-          const Spacer(),
+          Spacer(),
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.darkText,
               fontSize: 13,
               fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: 3),
+          SizedBox(height: 3),
           Text(
             detail,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 10,
-            ),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 10),
           ),
-          const SizedBox(height: 3),
+          SizedBox(height: 3),
           Text(
             isUnlocked ? 'Didapat' : 'Belum terbuka',
             style: TextStyle(

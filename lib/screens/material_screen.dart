@@ -60,20 +60,20 @@ class _MaterialScreenState extends State<MaterialScreen> {
           children: [
             _buildHeader(),
 
-            const SizedBox(height: 28),
+            SizedBox(height: 28),
 
             TextField(
-              key: const ValueKey('material-search-field'),
+              key: ValueKey('material-search-field'),
               controller: _searchController,
               onChanged: (value) => setState(() => _searchQuery = value),
               decoration: InputDecoration(
                 hintText: 'Cari judul atau kata kunci materi',
-                prefixIcon: const Icon(Icons.search_rounded),
+                prefixIcon: Icon(Icons.search_rounded),
                 suffixIcon: _searchQuery.isEmpty
                     ? null
                     : IconButton(
                         tooltip: 'Hapus pencarian',
-                        icon: const Icon(Icons.close_rounded),
+                        icon: Icon(Icons.close_rounded),
                         onPressed: () {
                           _searchController.clear();
                           setState(() => _searchQuery = '');
@@ -83,11 +83,11 @@ class _MaterialScreenState extends State<MaterialScreen> {
                 fillColor: AppColors.surface,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppColors.border),
+                  borderSide: BorderSide(color: AppColors.border),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: AppColors.border),
+                  borderSide: BorderSide(color: AppColors.border),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -96,7 +96,7 @@ class _MaterialScreenState extends State<MaterialScreen> {
               ),
             ),
 
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
 
             FutureBuilder<_MaterialProgress>(
               future: _materialProgress,
@@ -104,17 +104,17 @@ class _MaterialScreenState extends State<MaterialScreen> {
                 if (snapshot.hasError) {
                   return Text(
                     'Progres materi gagal dimuat: ${snapshot.error}',
-                    style: const TextStyle(color: AppColors.error),
+                    style: TextStyle(color: AppColors.error),
                   );
                 }
                 if (!snapshot.hasData) {
-                  return const Center(child: CircularProgressIndicator());
+                  return Center(child: CircularProgressIndicator());
                 }
 
                 final materialProgress = snapshot.data!;
                 if (query.isNotEmpty) {
                   if (matchingMaterials.isEmpty) {
-                    return const Padding(
+                    return Padding(
                       padding: EdgeInsets.symmetric(vertical: 24),
                       child: Center(
                         child: Text(
@@ -127,7 +127,7 @@ class _MaterialScreenState extends State<MaterialScreen> {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Hasil Pencarian',
                         style: TextStyle(
                           fontSize: 20,
@@ -135,7 +135,7 @@ class _MaterialScreenState extends State<MaterialScreen> {
                           color: AppColors.textPrimary,
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      SizedBox(height: 16),
                       ...matchingMaterials.map(
                         (material) => _buildMaterialCard(
                           context,
@@ -150,7 +150,7 @@ class _MaterialScreenState extends State<MaterialScreen> {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Dasar Pemrograman',
                       style: TextStyle(
                         fontSize: 20,
@@ -158,15 +158,15 @@ class _MaterialScreenState extends State<MaterialScreen> {
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    const Text(
+                    SizedBox(height: 6),
+                    Text(
                       'Pelajari konsep dasar pemrograman secara bertahap.',
                       style: TextStyle(
                         fontSize: 13,
                         color: AppColors.textSecondary,
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16),
                     ...MaterialScreen.basicMaterials.map(
                       (material) => _buildMaterialCard(
                         context,
@@ -174,8 +174,8 @@ class _MaterialScreenState extends State<MaterialScreen> {
                         materialProgress: materialProgress,
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    const Text(
+                    SizedBox(height: 20),
+                    Text(
                       'Materi Pengayaan',
                       style: TextStyle(
                         fontSize: 20,
@@ -183,8 +183,8 @@ class _MaterialScreenState extends State<MaterialScreen> {
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    const Text(
+                    SizedBox(height: 6),
+                    Text(
                       'Perluas pemahamanmu dengan materi lanjutan.',
                       style: TextStyle(
                         fontSize: 13,
@@ -214,7 +214,7 @@ class _MaterialScreenState extends State<MaterialScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [AppColors.primary, AppColors.primaryDark],
@@ -387,7 +387,10 @@ class _MaterialScreenState extends State<MaterialScreen> {
         await Navigator.push<void>(
           context,
           MaterialPageRoute(
-            builder: (context) => MaterialDetailScreen(material: material),
+            builder: (context) => MaterialDetailScreen(
+              material: material,
+              materials: MaterialScreen.allMaterials,
+            ),
           ),
         );
         if (mounted) {
@@ -460,10 +463,10 @@ class _MaterialScreenState extends State<MaterialScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 5),
+                    SizedBox(height: 5),
                     Text(
                       material['title'] as String,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textPrimary,
@@ -472,17 +475,14 @@ class _MaterialScreenState extends State<MaterialScreen> {
                   ],
                 ),
               ),
-              const SizedBox(width: 6),
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: AppColors.textSecondary,
-              ),
+              SizedBox(width: 6),
+              Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
             ],
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           Text(
             material['subtitle'] as String,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               height: 1.4,
               color: AppColors.textSecondary,
@@ -501,7 +501,7 @@ class _MaterialScreenState extends State<MaterialScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(statusIcon, size: 14, color: statusColor),
-                    const SizedBox(width: 5),
+                    SizedBox(width: 5),
                     Text(
                       statusLabel,
                       style: TextStyle(
@@ -513,10 +513,10 @@ class _MaterialScreenState extends State<MaterialScreen> {
                   ],
                 ),
               ),
-              const Spacer(),
+              Spacer(),
               Text(
                 '${(progress * 100).round()}%',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textSecondary,

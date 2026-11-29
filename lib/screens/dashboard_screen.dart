@@ -9,6 +9,7 @@ import 'material_detail_screen.dart';
 import 'diagnostic_screen.dart';
 import 'material_screen.dart';
 import 'progress_screen.dart';
+import 'settings_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -45,6 +46,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   color: AppColors.primary,
                 ),
               ),
+              actions: [
+                IconButton(
+                  key: ValueKey('open-settings'),
+                  onPressed: () {
+                    Navigator.push<void>(
+                      context,
+                      MaterialPageRoute(builder: (context) => SettingsScreen()),
+                    );
+                  },
+                  tooltip: 'Pengaturan',
+                  icon: Icon(Icons.settings_outlined),
+                ),
+              ],
             )
           : null,
       body: IndexedStack(
@@ -123,7 +137,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           borderRadius: BorderRadius.circular(23),
           onTap: () => _selectTab(index),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
+            duration: Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
             height: 62,
             decoration: BoxDecoration(
@@ -140,7 +154,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       : AppColors.textSecondary,
                   size: 23,
                 ),
-                const SizedBox(height: 3),
+                SizedBox(height: 3),
                 Text(
                   label,
                   style: TextStyle(
@@ -205,8 +219,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     await Navigator.push<void>(
       context,
       MaterialPageRoute(
-        builder: (context) =>
-            MaterialDetailScreen(material: destination ?? materials.first),
+        builder: (context) => MaterialDetailScreen(
+          material: destination ?? materials.first,
+          materials: materials,
+        ),
       ),
     );
     if (mounted) {
@@ -221,14 +237,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildWelcomeHero(),
-          const SizedBox(height: 24),
+          SizedBox(height: 24),
 
           _buildProgressCard(context),
 
-          const SizedBox(height: 28),
+          SizedBox(height: 28),
 
           // Tes diagnostik
-          const Text(
+          Text(
             'Mulai Belajar',
             style: TextStyle(
               fontSize: 20,
@@ -249,20 +265,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
               children: [
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.psychology_alt_rounded,
                       size: 34,
                       color: AppColors.primary,
                     ),
-                    const Spacer(),
-                    const CodifyMascot(
-                      size: 58,
-                      character: CodifyCharacter.zippy,
-                    ),
+                    Spacer(),
+                    CodifyMascot(size: 58, character: CodifyCharacter.zippy),
                   ],
                 ),
-                const SizedBox(height: 8),
-                const Text(
+                SizedBox(height: 8),
+                Text(
                   'Tes Diagnostik',
                   style: TextStyle(
                     fontSize: 18,
@@ -271,7 +284,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Kenali kemampuan awalmu melalui 25 soal '
                   'dasar pemrograman dan temukan materi yang '
                   'perlu kamu pelajari.',
@@ -293,8 +306,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                       );
                     },
-                    icon: const Icon(Icons.play_arrow_rounded),
-                    label: const Text('Mulai Tes'),
+                    icon: Icon(Icons.play_arrow_rounded),
+                    label: Text('Mulai Tes'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.butterYellow,
                       foregroundColor: AppColors.darkText,
@@ -309,10 +322,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
 
-          const SizedBox(height: 28),
+          SizedBox(height: 28),
 
           // Daftar materi
-          const Text(
+          Text(
             'Materi Pemrograman',
             style: TextStyle(
               fontSize: 20,
@@ -320,8 +333,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               color: AppColors.textPrimary,
             ),
           ),
-          const SizedBox(height: 6),
-          const Text(
+          SizedBox(height: 6),
+          Text(
             'Pelajari dasar pemrograman secara bertahap.',
             style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
@@ -359,8 +372,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           OutlinedButton.icon(
             onPressed: () => setState(() => _selectedIndex = 1),
-            icon: const Icon(Icons.menu_book_rounded),
-            label: const Text('Lihat Semua 12 Materi'),
+            icon: Icon(Icons.menu_book_rounded),
+            label: Text('Lihat Semua 12 Materi'),
           ),
         ],
       ),
@@ -372,7 +385,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [AppColors.primary, AppColors.primaryDark],
@@ -489,10 +502,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.softWhite, width: 3),
               ),
-              child: const CodifyMascot(
-                size: 46,
-                character: CodifyCharacter.pip,
-              ),
+              child: CodifyMascot(size: 46, character: CodifyCharacter.pip),
             ),
           ),
         ],
@@ -507,7 +517,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         if (snapshot.hasError) {
           return Text(
             'Progres gagal dimuat: ${snapshot.error}',
-            style: const TextStyle(color: AppColors.error),
+            style: TextStyle(color: AppColors.error),
           );
         }
         if (!snapshot.hasData) {
@@ -562,7 +572,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(height: 20),
               Text(
                 '${(progress * 100).round()}%',
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.darkText,
                   fontSize: 34,
                   fontWeight: FontWeight.bold,
@@ -582,10 +592,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 count == 0
                     ? '0 dari $total materi selesai. Mulai belajar untuk melihat perkembanganmu.'
                     : '$count dari $total materi selesai. Ketuk untuk melihat progres.',
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
               ),
             ],
           ),
@@ -624,6 +631,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           MaterialPageRoute(
             builder: (context) => MaterialDetailScreen(
               material: MaterialScreen.materialForNumber(number),
+              materials: MaterialScreen.allMaterials,
             ),
           ),
         );
@@ -674,7 +682,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
@@ -683,7 +691,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 const SizedBox(height: 5),
                 Text(
                   subtitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
                   ),
@@ -699,7 +707,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
             child: Text(
               number,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
                 color: AppColors.darkText,

@@ -49,9 +49,9 @@ class _CodifySplashScreenState extends State<CodifySplashScreen>
     }
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
-        transitionDuration: const Duration(milliseconds: 280),
+        transitionDuration: Duration(milliseconds: 280),
         pageBuilder: (context, animation, secondaryAnimation) =>
-            const DashboardScreen(),
+            DashboardScreen(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return FadeTransition(opacity: animation, child: child);
         },
@@ -69,7 +69,7 @@ class _CodifySplashScreenState extends State<CodifySplashScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -141,9 +141,7 @@ class _CodifySplashScreenState extends State<CodifySplashScreen>
                                       ),
                                     ],
                                   ),
-                                  child: const Center(
-                                    child: CodifyMascot(size: 154),
-                                  ),
+                                  child: Center(child: CodifyMascot(size: 154)),
                                 ),
                                 const Positioned(
                                   left: -20,
@@ -221,10 +219,9 @@ class _CodifySplashScreenState extends State<CodifySplashScreen>
                                         minHeight: 6,
                                         backgroundColor: AppColors.softWhite
                                             .withValues(alpha: 0.22),
-                                        valueColor:
-                                            const AlwaysStoppedAnimation(
-                                              AppColors.butterYellow,
-                                            ),
+                                        valueColor: AlwaysStoppedAnimation(
+                                          AppColors.butterYellow,
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(height: 12),

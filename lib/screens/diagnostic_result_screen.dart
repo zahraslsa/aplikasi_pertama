@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../data/assessment_questions.dart';
+import 'diagnostic_question_screen.dart';
 import 'material_detail_screen.dart';
 import '../theme/app_colors.dart';
 import 'material_screen.dart';
@@ -8,14 +10,39 @@ import '../widgets/codify_button.dart';
 class DiagnosticResultScreen extends StatelessWidget {
   final Map<String, int> topicScores;
   final int overallScore;
+  final AssessmentMode assessmentMode;
+  final int? preTestScore;
 
   const DiagnosticResultScreen({
     super.key,
     required this.topicScores,
     required this.overallScore,
+    this.assessmentMode = AssessmentMode.diagnostic,
+    this.preTestScore,
   });
 
   String get recommendation {
+    if (assessmentMode == AssessmentMode.postTest) {
+      if (overallScore == 100) {
+        return 'Nilai post-test mencapai 100. Lanjutkan dengan tantangan penerapan untuk menguji penggunaan konsep dalam kasus nyata.';
+      }
+      if (preTestScore != null) {
+        final difference = overallScore - preTestScore!;
+        final comparison = difference > 0
+            ? 'Nilai naik $difference poin dari pre-test.'
+            : difference < 0
+            ? 'Nilai turun ${difference.abs()} poin dari pre-test.'
+            : 'Nilai sama dengan pre-test.';
+        return '$comparison Tinjau kembali kompetensi dengan nilai terendah sebelum mengulang evaluasi.';
+      }
+      return 'Tinjau kembali kompetensi dengan nilai terendah sebelum mengulang evaluasi.';
+    }
+    if (assessmentMode == AssessmentMode.applicationChallenge) {
+      return overallScore >= 80
+          ? 'Kamu sudah menerapkan konsep dasar pada beberapa skenario. Coba studi kasus yang lebih luas untuk latihan berikutnya.'
+          : 'Periksa kembali langkah penyelesaian pada skenario yang belum tepat, lalu pelajari kompetensi terkait.';
+    }
+
     final belowTarget =
         topicScores.entries.where((entry) => entry.value < 80).toList()
           ..sort((a, b) => a.value.compareTo(b.value));
@@ -59,7 +86,7 @@ class DiagnosticResultScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Hasil Tes Diagnostik'),
+        title: Text('Hasil ${assessmentMode.title}'),
         automaticallyImplyLeading: false,
       ),
       body: SingleChildScrollView(
@@ -68,9 +95,13 @@ class DiagnosticResultScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildOverallResult(),
-            const SizedBox(height: 24),
+            if (assessmentMode == AssessmentMode.postTest) ...[
+              SizedBox(height: 14),
+              _buildPreTestComparison(),
+            ],
+            SizedBox(height: 24),
 
-            const Text(
+            Text(
               'Hasil per Kompetensi',
               style: TextStyle(
                 fontSize: 20,
@@ -78,8 +109,8 @@ class DiagnosticResultScreen extends StatelessWidget {
                 color: AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 6),
-            const Text(
+            SizedBox(height: 6),
+            Text(
               'Berikut hasil kemampuanmu pada setiap kompetensi.',
               style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
@@ -95,29 +126,52 @@ class DiagnosticResultScreen extends StatelessWidget {
 
             const SizedBox(height: 28),
 
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () {
-                  final material = recommendedTopic == null
-                      ? MaterialScreen.materialForNumber('06')
-                      : MaterialScreen.materialForTopic(recommendedTopic!);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          MaterialDetailScreen(material: material),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.menu_book_rounded),
-                label: Text(
-                  recommendedTopic == null
-                      ? 'Mulai Materi Pengayaan'
-                      : 'Pelajari $recommendedTopic',
+            if (assessmentMode == AssessmentMode.postTest &&
+                overallScore == 100)
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  key: ValueKey('start-application-challenge'),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => DiagnosticQuestionScreen(
+                          assessmentMode: AssessmentMode.applicationChallenge,
+                        ),
+                      ),
+                    );
+                  },
+                  icon: Icon(Icons.code_rounded),
+                  label: Text('Coba Tantangan Penerapan'),
+                ),
+              )
+            else if (assessmentMode != AssessmentMode.applicationChallenge)
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    final material = recommendedTopic == null
+                        ? MaterialScreen.materialForNumber('06')
+                        : MaterialScreen.materialForTopic(recommendedTopic!);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => MaterialDetailScreen(
+                          material: material,
+                          materials: MaterialScreen.allMaterials,
+                        ),
+                      ),
+                    );
+                  },
+                  icon: Icon(Icons.menu_book_rounded),
+                  label: Text(
+                    recommendedTopic == null
+                        ? 'Mulai Materi Pengayaan'
+                        : 'Pelajari $recommendedTopic',
+                  ),
                 ),
               ),
-            ),
             const SizedBox(height: 12),
             CodifyButton(
               text: 'Kembali ke Beranda',
@@ -141,38 +195,76 @@ class DiagnosticResultScreen extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const Icon(
+          Icon(
             Icons.emoji_events_rounded,
             color: AppColors.softWhite,
             size: 54,
           ),
-          const SizedBox(height: 14),
-          const Text(
-            'Tes Diagnostik Selesai',
+          SizedBox(height: 14),
+          Text(
+            assessmentMode.completedTitle,
+            textAlign: TextAlign.center,
             style: TextStyle(
               color: AppColors.softWhite,
               fontSize: 21,
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 10),
-          const Text(
+          SizedBox(height: 10),
+          Text(
             'Nilai keseluruhan kamu',
             style: TextStyle(color: Color(0xB3FFFDF7), fontSize: 13),
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           Text(
             '$overallScore',
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.softWhite,
               fontSize: 42,
               fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'dari 100',
             style: TextStyle(color: Color(0xB3FFFDF7), fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPreTestComparison() {
+    final comparisonText = preTestScore == null
+        ? 'Hasil pre-test belum tersedia untuk dibandingkan.'
+        : 'Pre-test $preTestScore  →  Post-test $overallScore  '
+              '(${overallScore - preTestScore! >= 0 ? '+' : ''}${overallScore - preTestScore!} poin)';
+
+    return Container(
+      key: ValueKey('post-test-comparison'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.softTint(AppColors.butterYellow, opacity: 0.22),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: AppColors.butterYellow.withValues(alpha: 0.6),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Perbandingan dengan pre-test',
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          SizedBox(height: 6),
+          Text(
+            comparisonText,
+            style: TextStyle(color: AppColors.textSecondary, height: 1.45),
           ),
         ],
       ),
@@ -206,20 +298,20 @@ class DiagnosticResultScreen extends StatelessWidget {
               color: scoreColor,
             ),
           ),
-          const SizedBox(width: 14),
+          SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   topic,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 5),
+                SizedBox(height: 5),
                 Text(
                   getScoreLabel(score),
                   style: TextStyle(
@@ -266,8 +358,10 @@ class DiagnosticResultScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Rekomendasi Belajar',
+                Text(
+                  assessmentMode == AssessmentMode.diagnostic
+                      ? 'Rekomendasi Belajar'
+                      : 'Tindak Lanjut',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -277,7 +371,7 @@ class DiagnosticResultScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   recommendation,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     height: 1.5,
                     color: AppColors.textSecondary,

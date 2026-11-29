@@ -29,7 +29,19 @@ Aplikasi tidak menggunakan Firebase atau backend untuk fitur-fitur tersebut.
   dan tipe data, operator, percabangan, serta perulangan.
 - **Hasil diagnostik:** menampilkan nilai keseluruhan dan kompetensi.
 - **Materi pembelajaran:** 12 materi dasar dan pengayaan, dengan halaman detail
-  serta latihan interaktif.
+  berisi konsep, contoh, kekeliruan umum, rangkuman, dan latihan interaktif.
+- **Latihan per materi:** lima soal dengan umpan balik dan pembahasan setelah
+  jawaban diperiksa. Nilai latihan terakhir di bawah 80 mengarahkan rekomendasi
+  ke materi tersebut.
+- **Navigasi materi:** setelah materi ditandai selesai, pengguna dapat langsung
+  membuka materi sebelum atau sesudahnya tanpa kembali ke daftar.
+- **Video tambahan:** tautan pencarian video YouTube tersedia secara opsional
+  pada halaman materi dan memerlukan koneksi internet.
+- **Evaluasi akhir:** post-test 25 soal terbuka setelah tes diagnostik dan lima
+  materi dasar selesai. Nilai post-test dibandingkan dengan pre-test; nilai
+  sempurna membuka tantangan penerapan lima soal.
+- **Pengaturan:** pilihan tema terang/gelap dan efek suara klik disimpan secara
+  lokal di perangkat. Animasi kecil memberi respons pada latihan dan navigasi.
 - **Pencarian materi:** mencari berdasarkan judul atau deskripsi/kata kunci;
   hasil diperbarui saat mengetik, tidak membedakan huruf besar dan kecil, dan
   dapat dihapus menggunakan tombol hapus.
@@ -38,16 +50,18 @@ Aplikasi tidak menggunakan Firebase atau backend untuk fitur-fitur tersebut.
 - **Progres belajar:** Dashboard dan halaman Progres menampilkan jumlah materi
   selesai, persentase, dan progress bar. Progres dihitung dari materi yang
   terdaftar dan berstatus selesai.
-- **Riwayat dan profil:** riwayat tes/latihan dan informasi profil dikelola
-  melalui `LearningStore`.
+- **Riwayat belajar:** hasil diagnostik, post-test, tantangan penerapan, dan
+  latihan tersimpan di perangkat dan dapat ditinjau kembali.
+- **Pencapaian:** badge terbuka berdasarkan jumlah materi yang benar-benar
+  diselesaikan; capaian tidak diberikan sebelum syaratnya terpenuhi.
 
 ## Penyimpanan Data
 
-`LearningStore` menggunakan `shared_preferences` untuk menyimpan data aplikasi
-secara lokal di perangkat. Daftar materi selesai disimpan sebagai ID materi
-unik, sehingga materi yang sama tidak dihitung lebih dari sekali. Penandaan
-dan pembatalan status memakai penyimpanan yang sama; halaman Dashboard,
-Progres, dan daftar materi memuat status dari sumber tersebut.
+`LearningStore` dan pengaturan CODIFY menggunakan `shared_preferences` untuk
+menyimpan data secara lokal di perangkat. Daftar materi selesai disimpan sebagai
+ID materi unik, sehingga materi yang sama tidak dihitung lebih dari sekali.
+Riwayat tes/latihan dan pilihan tema/suara juga tetap tersedia setelah aplikasi
+dibuka kembali.
 
 Penyimpanan lokal tidak disinkronkan ke perangkat lain atau layanan daring.
 
@@ -94,7 +108,7 @@ flutter test
 
 ## Pengujian Fitur Secara Manual
 
-### Pencarian Materi
+### Materi, Latihan, dan Navigasi
 
 1. Buka tab **Materi**.
 2. Cari judul, misalnya `Array`, lalu coba variasi huruf besar seperti `ARRAY`.
@@ -103,19 +117,23 @@ flutter test
    muncul.
 5. Tekan tombol hapus di kolom pencarian dan pastikan semua materi kembali
    ditampilkan.
-6. Pilih hasil untuk memastikan halaman detail tetap terbuka.
+6. Pilih materi untuk membaca pengantar, contoh, kekeliruan umum, rangkuman,
+   dan tautan video opsional.
+7. Kerjakan lima soal. Jawaban menampilkan pembahasan; nilai minimal 80
+   menandai materi selesai.
+8. Setelah selesai, gunakan tombol materi sebelum/sesudah di halaman detail.
 
-### Menandai Materi dan Melihat Progres
+### Evaluasi dan Pengaturan
 
-1. Buka detail salah satu materi dan tekan **Tandai Materi Selesai**.
-2. Pastikan detail menunjukkan status selesai dan kartu materi menampilkan
-   label **Selesai**.
-3. Kembali ke Dashboard dan halaman **Progres**. Periksa jumlah materi, angka
-   persentase, serta progress bar.
-4. Pada detail materi, tekan **Batalkan Status Selesai** dan pastikan status
-   serta progres berkurang.
-5. Menandai materi yang sama berulang kali seharusnya tetap dihitung sebagai
-   satu materi selesai.
+1. Kerjakan tes diagnostik, lalu selesaikan lima materi dasar.
+2. Buka **Progres** dan mulai post-test. Bandingkan hasilnya dengan nilai
+   diagnostik yang tersimpan.
+3. Nilai post-test 100 membuka tantangan penerapan.
+4. Nilai latihan terbaru di bawah 80 mengarahkan rekomendasi ke materi yang
+   perlu diulang.
+5. Buka **Pengaturan**, ubah tema terang/gelap dan efek suara, lalu pastikan
+   pilihan tetap tersimpan setelah halaman dibuka ulang.
+6. Capaian hanya terbuka ketika jumlah materi selesai memenuhi syarat badge.
 
 ### Memeriksa Penyimpanan Setelah Aplikasi Ditutup
 
@@ -134,14 +152,12 @@ yang sebenarnya.
 
 ## Hasil Pengujian
 
-Pada pemeriksaan terakhir sebelum dokumentasi ini diperbarui:
+Pada pemeriksaan finalisasi Week 16:
 
 - `flutter analyze` selesai tanpa masalah.
-- `flutter test` berhasil; seluruh 10 widget test lulus.
-- Pengujian mencakup pencarian judul/kata kunci dan huruf besar-kecil, hasil
-  pencarian kosong dan pengosongan kolom, penandaan/pembatalan status, status
-  unik, progres Dashboard dan halaman Progres, serta pemuatan ulang menggunakan
-  penyimpanan mock.
+- `flutter test` berhasil; seluruh 18 tes widget dan unit lulus.
+- Tes mencakup lima soal per materi, penyimpanan progres, tema dan efek suara,
+  akses post-test, rekomendasi belajar, pencarian, riwayat, dan pencapaian.
 
 Uji force close aplikasi pada perangkat/emulator belum dibuktikan oleh widget
 test dan perlu dilakukan secara manual sesuai langkah di atas.
@@ -149,8 +165,8 @@ test dan perlu dilakukan secara manual sesuai langkah di atas.
 ## Screenshot
 
 Gambar aplikasi tersedia di folder [`screenshots/`](screenshots/), termasuk
-Dashboard, daftar dan detail materi, tes diagnostik, latihan, progres, riwayat,
-dan profil.
+Dashboard, daftar dan detail materi, tes diagnostik, latihan, progres, dan
+riwayat belajar.
 
 ## Repository
 
